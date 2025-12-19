@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Selection Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('images/background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+
+        .products-container {
+            display: grid;
+            grid-template-columns: repeat(2, 150px);
+            grid-template-rows: repeat(2, 150px);
+            gap: 25px;
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 150px;
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+
+        .product-card:active {
+            transform: scale(0.95);
+        }
+
+
+        .product-card.selected {
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+        }
+
+
+        .product-card.fade-out {
+            animation: fadeOut 0.6s ease forwards;
+        }
+
+
+        .product-card.drop-top-left {
+            animation: dropToBasketTopLeft 1s ease-in forwards;
+        }
+
+
+        .product-card.drop-top-right {
+            animation: dropToBasketTopRight 1s ease-in forwards;
+        }
+
+
+        .product-card.drop-bottom-left {
+            animation: dropToBasketBottomLeft 1s ease-in forwards;
+        }
+
+
+        .product-card.drop-bottom-right {
+            animation: dropToBasketBottomRight 1s ease-in forwards;
+        }
+
+
+        .product-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+
+        .basket-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+        }
+
+
+        .basket-container img {
+            width: 220px;
+            height: 220px;
+            object-fit: contain;
+        }
+
+
+        .basket-container.shake {
+            animation: shake 0.5s ease;
+        }
+
+
+        .final-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+            max-width: 95%;
+            padding: 0 16px;
+        }
+
+
+        .final-message.show {
+            animation: messageAppear 1s ease forwards;
+        }
+
+
+        .final-message h1 {
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            text-shadow: 
+                0 0 20px rgba(255, 215, 0, 1),
+                0 0 40px rgba(255, 215, 0, 0.8),
+                0 0 60px rgba(255, 215, 0, 0.6),
+                0 0 80px rgba(255, 215, 0, 0.4),
+                0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: glow 2s ease-in-out infinite;
+        }
+
+
+        .star {
+            position: fixed;
+            font-size: 25px;
+            color: gold;
+            z-index: 50;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+        }
+
+
+        @keyframes dropToBasketTopLeft {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            70% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(87px, calc(65vh - 75px + 50px)) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+
+        @keyframes dropToBasketTopRight {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            70% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(-87px, calc(65vh - 75px + 50px)) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+
+        @keyframes dropToBasketBottomLeft {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            70% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(87px, calc(65vh - 75px - 125px)) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+
+        @keyframes dropToBasketBottomRight {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            70% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translate(-87px, calc(65vh - 75px - 125px)) scale(0.1);
+                opacity: 0;
+            }
+        }
+
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%) rotate(0deg); }
+            25% { transform: translateX(-50%) rotate(-5deg); }
+            75% { transform: translateX(-50%) rotate(5deg); }
+        }
+
+
+        @keyframes messageAppear {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+            100% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+
+
+        @keyframes glow {
+            0%, 100% {
+                text-shadow: 
+                    0 0 20px rgba(255, 215, 0, 1),
+                    0 0 40px rgba(255, 215, 0, 0.8),
+                    0 0 60px rgba(255, 215, 0, 0.6),
+                    0 0 80px rgba(255, 215, 0, 0.4),
+                    0 5px 15px rgba(0, 0, 0, 0.3);
+            }
+            50% {
+                text-shadow: 
+                    0 0 30px rgba(255, 215, 0, 1),
+                    0 0 60px rgba(255, 215, 0, 1),
+                    0 0 90px rgba(255, 215, 0, 0.8),
+                    0 0 120px rgba(255, 215, 0, 0.6),
+                    0 5px 20px rgba(0, 0, 0, 0.4);
+            }
+        }
+
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+
+        /* Для маленьких екранів */
+        @media (max-width: 360px) {
+            .products-container {
+                grid-template-columns: repeat(2, 130px);
+                grid-template-rows: repeat(2, 130px);
+                gap: 20px;
+            }
+
+
+            .product-card {
+                width: 130px;
+                height: 130px;
+            }
+
+
+            .final-message h1 {
+                font-size: 36px;
+            }
+
+
+            .basket-container img {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+
+        /* Для дуже маленьких екранів */
+        @media (max-height: 700px) {
+            .products-container {
+                top: 30%;
+            }
+
+
+            .basket-container {
+                bottom: 25px;
+            }
+
+
+            .basket-container img {
+                width: 200px;
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="products-container" id="productsContainer"></div>
+        
+        <div class="basket-container" id="basket">
+            <img src="images/box.png" alt="Shopping Basket">
+        </div>
+
+
+        <div class="final-message" id="finalMessage">
+            <h1>Happy Testing!</h1>
+        </div>
+    </div>
+
+
+    <script>
+        // Sample product images - replace with your actual product images
+        const products = [
+            'images/IMG_6623.JPG',
+            'images/IMG_6626.JPG',
+            'images/IMG_6627.JPG',
+            'images/IMG_6628.JPG',
+            'images/IMG_6630.JPG',
+            'images/IMG_6631.JPG',
+            'images/IMG_6632.JPG',
+            'images/IMG_6633.JPG',
+            'images/IMG_6634.JPG',
+            'images/IMG_6635.JPG',
+            'images/IMG_6637.JPG',
+            'images/IMG_6638.JPG',
+            'images/IMG_6639.JPG',
+            'images/IMG_6640.JPG',
+            'images/IMG_6642.JPG',
+            'images/IMG_6643.JPG'
+        ];
+
+
+        let currentGroupIndex = 0;
+        let isAnimating = false;
+
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+
+        const shuffledProducts = shuffleArray(products);
+
+
+        function showGroup(groupIndex) {
+            if (groupIndex >= 4) {
+                showFinalAnimation();
+                return;
+            }
+
+
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '';
+
+
+            const startIndex = groupIndex * 4;
+
+
+            // Створюємо 4 картки
+            for (let i = 0; i < 4; i++) {
+                const card = createProductCard(shuffledProducts[startIndex + i], i);
+                container.appendChild(card);
+            }
+
+
+            isAnimating = false;
+        }
+
+
+        function createProductCard(imageUrl, position) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.dataset.position = position; // 0=top-left, 1=top-right, 2=bottom-left, 3=bottom-right
+            
+            const img = document.createElement('img');
+            img.src = imageUrl;
+            img.alt = 'Product';
+            
+            card.appendChild(img);
+            
+            card.addEventListener('click', () => {
+                if (!isAnimating) {
+                    selectProduct(card, position);
+                }
+            });
+
+
+            return card;
+        }
+
+
+        function selectProduct(selectedCard, position) {
+            isAnimating = true;
+            
+            selectedCard.classList.add('selected');
+            
+            const cards = document.querySelectorAll('.product-card');
+            
+            setTimeout(() => {
+                // Визначаємо анімацію для вибраної картки
+                const animations = ['drop-top-left', 'drop-top-right', 'drop-bottom-left', 'drop-bottom-right'];
+                selectedCard.classList.add(animations[position]);
+                
+                // Інші картки зникають
+                cards.forEach(card => {
+                    if (card !== selectedCard) {
+                        card.classList.add('fade-out');
+                    }
+                });
+                
+                const basket = document.getElementById('basket');
+                basket.classList.add('shake');
+                
+                setTimeout(() => {
+                    basket.classList.remove('shake');
+                }, 500);
+                
+                setTimeout(() => {
+                    currentGroupIndex++;
+                    showGroup(currentGroupIndex);
+                }, 1000);
+            }, 300);
+        }
+
+
+        function showFinalAnimation() {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = '';
+
+
+            setTimeout(() => {
+                const finalMessage = document.getElementById('finalMessage');
+                finalMessage.classList.add('show');
+                
+                createStars();
+            }, 500);
+        }
+
+
+        function createStars() {
+            const starCount = 80;
+            const interval = setInterval(() => {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = '⭐';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = '-50px';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                
+                document.body.appendChild(star);
+                
+                setTimeout(() => {
+                    star.remove();
+                }, 5000);
+            }, 100);
+
+
+            setTimeout(() => {
+                clearInterval(interval);
+            }, 6000);
+        }
+
+
+        // Initialize the first group
+        showGroup(0);
+    </script>
+</body>
+</html>
